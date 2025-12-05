@@ -1,0 +1,55 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web
+    ports:
+      - '1234:80'
+    volumes:
+      - ./web:/var/www/html/web
+      - ./files:/var/www/html/files
+      - ./modules:/var/www/html/modules
+    depends_on:
+      - db
+    restart: unless-stopped
+    environment:
+      - APACHE_LOG_DIR=/var/log/apache2
+    logging: # Limitation logs
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+ 
+  db:
+    image: 'mysql:8.0'
+    container_name: db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: gestion_afpabike_db
+      MYSQL_USER: afpabike
+      MYSQL_PASSWORD: afpabike
+    volumes:
+      - './db-data:/var/lib/mysql'
+      - './Crebas_AfpaBike_v1-1_with_values.sql:/docker-entrypoint-initdb.d/Crebas_AfpaBike_v1-1_with_values.sql'
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
